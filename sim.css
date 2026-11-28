@@ -24,6 +24,7 @@ body {
 .bar select { background: #262a2e; color: #eee; }
 .bar button { background: #e9e6dc; color: #111; font-weight: 600; cursor: pointer; padding: 5px 16px; }
 .bar button:disabled { opacity: .5; cursor: default; }
+.bar button.pending { background: #f0c75e; border-color: #f0c75e; box-shadow: 0 0 0 2px rgba(240,199,94,.45); }
 .check { cursor: pointer; }
 .blurb { margin: 8px 16px 0; font-size: 14px; }
 

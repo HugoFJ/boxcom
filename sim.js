@@ -302,9 +302,20 @@ async function start() {
   const r = JSON.parse(simmod.new(userBox, $("scenario").value, nowS()));
   events(Object.assign({ bells: [], coach: [] }, r));
   running = true;
-  $("start").textContent = "Restart";
+  runningAs = $("box").value + "/" + $("scenario").value;
+  startLabel();
   if (timer) clearInterval(timer);
   timer = setInterval(() => apply(simmod.step(nowS())), 100);
+}
+
+// One button: "Start exercise", or "Start again" for the exercise already running.
+// A new box or exercise chosen mid-run shows "Start exercise", highlighted, until pressed.
+let runningAs = null;
+function startLabel() {
+  const chosen = $("box").value + "/" + $("scenario").value;
+  const same = running && chosen === runningAs;
+  $("start").textContent = same ? "Start again" : "Start exercise";
+  $("start").classList.toggle("pending", running && !same);
 }
 
 function showBlurb() {
@@ -337,15 +348,15 @@ async function boot() {
   for (const s of window.SCENARIOS) {
     const o = document.createElement("option"); o.value = s.id; o.textContent = s.title; sel.appendChild(o);
   }
-  sel.addEventListener("change", showBlurb);
+  sel.addEventListener("change", () => { showBlurb(); startLabel(); });
   showBlurb();
   $("loading").hidden = true;
   $("start").disabled = false;
-  $("start").textContent = "Start";
+  startLabel();
   $("start").addEventListener("click", start);
   $("again").addEventListener("click", start);
   $("close").addEventListener("click", () => { $("done").hidden = true; });
-  $("box").addEventListener("change", () => { if (!running) buildPanel($("box").value); });
+  $("box").addEventListener("change", () => { if (!running) buildPanel($("box").value); startLabel(); });
   $("mute").addEventListener("change", (e) => { Bells.muted = e.target.checked; if (Bells.muted) Bells.clear(); });
 }
 
