@@ -34,7 +34,17 @@ def act(sim, now):
         return None                                  # a "wait" hint
     raise AssertionError("trainee cannot act on hint: %r" % h)
 
-def run(box, scen, seed):
+def beats(code, t0, beat=0.22, gap=0.7):
+    """Beat times for a code tapped at a human pace, e.g. '3-1'."""
+    out, t = [], t0
+    for g, n in enumerate(code.split("-")):
+        if g:
+            t += gap - beat
+        for i in range(int(n)):
+            out.append(round(t, 3)); t += beat
+    return out
+
+def run(box, scen, seed, tapping=False):
     t = 0.0
     sim = bs.Sim(box, scen, now=t, seed=seed)
     next_act, last = 0.0, None
@@ -51,17 +61,31 @@ def run(box, scen, seed):
                 if a[0] == "press" and a[1] not in ("key_in", "key_out"):
                     lamp = sim.frame(t)["lamps"].get(a[1])
                     assert lamp not in (None, bc.OFF), ("unlit button", box, scen, seed, a, sim.hint(t))
-                (sim.press if a[0] == "press" else sim.selector)(a[1], t)
-                assert sim.wrong == 0, (box, scen, seed, a, sim.coach, trace[-6:])
+                code = sim._code(a[1]) if a[0] == "press" and tapping and not a[1].startswith("key") else None
+                if code:
+                    times = beats(code, t)
+                    for bt in times:                     # tap the code, ticking the clock between beats
+                        while t < bt:
+                            t = round(t + 0.02, 3); sim.tick(t)
+                        sim.press("tap", t)
+                    end = t + 1.3
+                    while t < end:
+                        t = round(t + 0.02, 3); sim.tick(t)
+                    assert sim.wrong == 0, (box, scen, seed, "tapped", code, a, sim.coach, trace[-6:])
+                else:
+                    (sim.press if a[0] == "press" else sim.selector)(a[1], t)
+                    assert sim.wrong == 0, (box, scen, seed, a, sim.coach, trace[-6:])
                 next_act = t + 1.5
     raise AssertionError("did not complete: %s %s seed %s; hint %r; trace %s" % (box, scen, seed, sim.hint(t), trace[-8:]))
 
 if __name__ == "__main__":
     n = 0
-    for scen in bs.SCENARIO_IDS:
-        for box in ("A", "B"):
-            for seed in range(6):
-                sim, t, trace = run(box, scen, seed)
-                n += 1
-            print("ok %-12s box %s  %4.0f s, %d actions" % (scen, box, t, len(trace)))
+    for tapping in (False, True):
+        for scen in bs.SCENARIO_IDS:
+            for box in ("A", "B"):
+                for seed in range(6):
+                    sim, t, trace = run(box, scen, seed, tapping)
+                    n += 1
+                print("ok %-8s %-12s box %s  %4.0f s, %d actions" % (
+                    "tapping" if tapping else "buttons", scen, box, t, len(trace)))
     print("%d runs passed" % n)

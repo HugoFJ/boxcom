@@ -19,6 +19,24 @@ You choose a box and an exercise. The page shows that box's block instrument, bl
 
 Every exercise can be run from either box.
 
+## Buttons or bell codes
+
+Each step can be done with the panel buttons or by tapping the bell code on the instrument's tapper (the space bar on a keyboard). The guidance shows the code for each step, for example "Press CALL ATTENTION to offer your Class 2 train · bell 1".
+
+A tapped code is read in context, as a signalman hears it. 2 is Train Entering Section when you are sending, or its acknowledgement when one has just arrived. A class code offers your train, or accepts the train offered to you when you repeat its code. The panel shows the code as you tap it, and the coach confirms what was heard ("Heard 3-1: Class 1 Passenger"). An unknown code, or one that makes no sense at that stage, is refused with an explanation.
+
+The gap between groups is judged from your own beat, so fast and slow tappers are both read correctly.
+
+| Code | Meaning |
+|---|---|
+| 1 | Call Attention, or answering it |
+| 2-3, 3-1, 1-3, 3-2, 3, 2-2-1 | Class 0 to Class 5: offering, or accepting by repeating |
+| 2 | Train Entering Section, or acknowledging it |
+| 2-1 | Train Out of Section, or acknowledging it |
+| 3-5 | Cancelling, or acknowledging it |
+| 6 | Obstruction Danger: raising, acknowledging, or confirming the line is clear |
+| 5-5-7, 5-5-5 | Closing and opening the signal box |
+
 ## How it works
 
 The page runs Python in the browser with [Pyodide](https://pyodide.org), bundled in `pyodide/`, so nothing is fetched from other servers.
@@ -53,9 +71,10 @@ When `boxcom_core.py` changes, copy the new file over the one here and run the t
 ```
 python tests/test_sim.py        # every exercise, both boxes, following only the guidance
 python tests/test_feedback.py   # the explanation given for a selection of wrong moves
+python tests/test_tapper.py     # bell code decoding at different tapping speeds
 ```
 
-`test_sim.py` plays each exercise from both boxes with six random seeds, doing only what the guidance says. It checks three things: following the guidance never produces a refusal, the button the guidance names is always lit, and every exercise finishes.
+`test_sim.py` plays each exercise from both boxes with six random seeds, doing only what the guidance says, once with the buttons and once tapping every bell code. It checks three things: following the guidance never produces a refusal, the button the guidance names is always lit, and every exercise finishes.
 
 ## Licence
 

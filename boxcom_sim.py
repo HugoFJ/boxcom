@@ -16,6 +16,7 @@ from __future__ import print_function
 
 import json
 import random
+import re
 
 import boxcom_core as bc
 
@@ -43,6 +44,13 @@ SCENARIOS = [
      "Switch CRS out for one-person working, then open it again. Closing always starts at CRS."),
 ]
 SCENARIO_IDS = [s[0] for s in SCENARIOS]
+
+# Bell codes as tapped, by the core's bell names.
+BELL_CODES = {"CA": "1", "TES": "2", "TOS": "2-1", "OBS": "6", "CANCEL": "3-5",
+              "CL0": "2-3", "CL1": "3-1", "CL2": "1-3", "CL3": "3-2", "CL4": "3", "CL5": "2-2-1",
+              "CLOSE": "5-5-7", "OPEN": "5-5-5"}
+TAP_GAP_DEFAULT_S = 0.5             # group gap when there are too few beats to judge the rhythm
+TAP_END_S = 1.1                     # silence that ends a code
 
 LATENCY_S = 0.3                     # message delivery time
 RUN_S = 14.0                        # time for a train to pass through the section
@@ -92,6 +100,10 @@ class Sim(object):
         self.feedback, self.feedback_until = None, 0.0
         self.wrong = 0
         self.complete_at = None
+        self.taps = []                  # beat times of the code being tapped
+        self.heard, self.heard_until = None, 0.0
+        self.heard_log = []             # neutral coach lines ("Heard 3-1: ...")
+        self.tap_ctx = None             # prefix for feedback on a tapped code
 
         self.trains = {}                # line -> Train
         self.pending = None             # (action, due) for the simulated signalman
@@ -174,6 +186,8 @@ class Sim(object):
         self.alerts.append((text, kind))
 
     def _fb(self, text, now):
+        if self.tap_ctx:
+            text = "%s %s" % (self.tap_ctx, text)
         self.feedback, self.feedback_until = text, now + 6.0
         self.coach.append(text)
         self.wrong += 1
@@ -211,6 +225,8 @@ class Sim(object):
 
     # ------------------------------------------------------------ main loop
     def tick(self, now):
+        if self.taps and now - self.taps[-1] >= max(TAP_END_S, 2.0 * self.tap_gap(self.taps)):
+            self._decode_taps(now)
         self._deliver(now)
         self._beats(now)
         for c in self.cores:
@@ -495,8 +511,11 @@ class Sim(object):
         """Trainee presses a panel button. Returns True if it did something."""
         u = self.user
         if self.complete_at is not None:
-            self.feedback, self.feedback_until = "Exercise complete. Choose another or press Restart.", now + 4.0
+            self.feedback, self.feedback_until = "Exercise complete. Choose another or press Start again.", now + 4.0
             return False
+        if button == "tap":
+            self.taps.append(now)
+            return True
         last = u.last_press.get(button)
         if button != "tap" and last is not None and now - last < u.double_press_s \
                 and not (button == "call" and u.call == bc.C_OUT):
@@ -537,8 +556,9 @@ class Sim(object):
                     return "You have no more trains to send in this exercise."
                 return "In this exercise %s sends the train. Wait for %s to call you." % (p, p)
             if k != self.user_target:
-                return "Your train is Class %d, %s. Press CLASS %d." % (
-                    self.user_target, u.classes[self.user_target][0].title(), self.user_target)
+                return "Your train is Class %d, %s. Press CLASS %d, or tap %s." % (
+                    self.user_target, u.classes[self.user_target][0].title(), self.user_target,
+                    BELL_CODES[u.classes[self.user_target][1]])
         if button == "tes" and self.fail_train == "failed" and u.s_state == bc.S_ACCEPTED:
             return "This train will not run. Cancel it: CALL ATTENTION, then CANCEL TRAIN."
         tr = self.trains.get(u.recv_line)
@@ -673,8 +693,126 @@ class Sim(object):
                 return "Acknowledge the cancellation first (ACK CANCEL)."
         return "The instrument cannot be moved there now."
 
+    # ------------------------------------------------------------ bell tapper
+    def _code(self, button):
+        """Bell code sent by a button, or None."""
+        u = self.user
+        if button.startswith("rxclass"):
+            return BELL_CODES[u.classes[int(button[7:])][1]]
+        if button.startswith("class"):
+            return BELL_CODES[u.classes[int(button[5:])][1]]
+        return {"call": "1", "tes": "2", "tes_ack": "2", "tos": "2-1", "tos_ack": "2-1",
+                "cancel": "3-5", "cancel_ack": "3-5", "obstruction": "6",
+                "key_out": "5-5-7", "key_in": "5-5-5"}.get(button)
+
+    def _meaning(self, code):
+        u = self.user
+        for k in sorted(u.classes):
+            if BELL_CODES.get(u.classes[k][1]) == code:
+                return "Class %d %s" % (k, u.classes[k][0].title())
+        return {"1": "Call Attention", "2": "Train Entering Section", "2-1": "Train Out of Section",
+                "3-5": "Cancelling", "6": "Obstruction Danger", "5-5-7": "Closing of signal box",
+                "5-5-5": "Opening of signal box"}.get(code)
+
+    def tap_gap(self, times):
+        """Gap that separates groups, judged from the trainee's own beat."""
+        iv = [b - a for a, b in zip(times, times[1:])]
+        if len(iv) < 2:
+            return TAP_GAP_DEFAULT_S
+        return max(0.3, min(0.9, 1.8 * min(iv)))
+
+    def tapped_so_far(self):
+        if not self.taps:
+            return ""
+        return bc.BoxCore.decode_taps(self.taps, self.tap_gap(self.taps))
+
+    def _decode_taps(self, now):
+        code = self.tapped_so_far()
+        self.taps = []
+        if self.complete_at is not None or not code:
+            return
+        meaning = self._meaning(code)
+        if meaning is None:
+            self._fb("Heard %s. That is not a bell code used here." % code, now)
+            return
+        button, why = self._interpret(code)
+        self.tap_ctx = "Heard %s (%s)." % (code, meaning)
+        try:
+            if why:
+                self._fb(why, now)
+                return
+            before = len(self.bells)
+            ok = self.press(button, now)
+            # the beats have already sounded as they were tapped: drop the replayed recording
+            self.bells[before:] = [x for x in self.bells[before:] if x[0] != "C"]
+        finally:
+            self.tap_ctx = None
+        if ok:
+            self.heard, self.heard_until = "Heard %s: %s" % (code, meaning), now + 2.5
+            self.heard_log.append(self.heard)
+
+    def _interpret(self, code):
+        """A tapped code read in context, as a signalman hears it.
+        Returns (button, None) or (None, reason)."""
+        u = self.user
+        if code == "1":
+            return "call", None
+        if code == "6":
+            return "obstruction", None
+        if code == "2":
+            return ("tes_ack" if u.r_state == bc.R_TES_IN else "tes"), None
+        if code == "2-1":
+            return ("tos_ack" if u.s_state == bc.S_TOS_IN else "tos"), None
+        if code == "3-5":
+            return ("cancel_ack" if u.r_state == bc.R_CANCEL_IN else "cancel"), None
+        if code == "5-5-7":
+            return "key_out", None
+        if code == "5-5-5":
+            return "key_in", None
+        k = [k for k in u.classes if BELL_CODES.get(u.classes[k][1]) == code][0]
+        if u.r_state == bc.R_OFFERED:
+            if u.r_class == k:
+                return "rxclass%d" % k, None                    # repeating the code accepts
+            if not (u.call == bc.C_READY and u.s_state == bc.S_IDLE):
+                return None, ("%s offered Class %d. Repeat its code, %s, to accept it." % (
+                    self.pname, u.r_class, BELL_CODES[u.classes[u.r_class][1]]))
+        if u.s_state == bc.S_OFFERED and u.s_class == k:
+            return None, ("The train is already offered and waiting to be accepted. To withdraw it, "
+                          "press the amber class button.")
+        return "class%d" % k, None
+
     # ------------------------------------------------------------ presentation
     def hint(self, now):
+        text, kind = self._hint_text(now)
+        if kind == "hint":
+            if self.taps:
+                return "Tapping: %s ..." % self.tapped_so_far(), "tap"
+            if self.heard and now < self.heard_until:
+                return self.heard, "heard"
+            code = self._code(self._hint_button(text) or "")
+            if code:
+                text = "%s  \u00b7  bell %s" % (text, code)
+        return text, kind
+
+    def _hint_button(self, text):
+        """The button a guidance line asks for, if any."""
+        H, u = text.upper(), self.user
+        m = re.search(r"PRESS CLASS (\d)", H)
+        if m:
+            return "class" + m.group(1)
+        if "FLASHING CLASS" in H and u.r_class is not None:
+            return "rxclass%d" % u.r_class
+        for words, b in (("ACK TRAIN ENTERING", "tes_ack"), ("ACK TRAIN OUT", "tos_ack"),
+                         ("ACK CANCEL", "cancel_ack"), ("PRESS TRAIN ENTERING SECTION", "tes"),
+                         ("PRESS TRAIN OUT OF SECTION", "tos"), ("PRESS CANCEL TRAIN", "cancel"),
+                         ("PRESS OBSTRUCTION DANGER", "obstruction"),
+                         ("CONFIRM WITH OBSTRUCTION DANGER", "obstruction"),
+                         ("PRESS CALL ATTENTION", "call")):
+            if words in H:
+                return b
+        return None
+
+    def _hint_text(self, now):
         u, p = self.user, self.pname
         if self.feedback and now < self.feedback_until:
             return self.feedback, "feedback"
@@ -777,8 +915,8 @@ class Sim(object):
 
     def take(self):
         """Bells, coach lines and alerts since the last call."""
-        out = {"bells": self.bells, "coach": self.coach, "alerts": self.alerts}
-        self.bells, self.coach, self.alerts = [], [], []
+        out = {"bells": self.bells, "coach": self.coach, "alerts": self.alerts, "heard": self.heard_log}
+        self.bells, self.coach, self.alerts, self.heard_log = [], [], [], []
         return out
 
 

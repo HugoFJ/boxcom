@@ -44,6 +44,10 @@ body {
 }
 #hint.feedback { color: var(--fb); }
 #hint.done { color: var(--ok); }
+#hint.tap { color: #ffffff; letter-spacing: .04em; }
+#hint.heard { color: #b8f08f; }
+.blurb .tip { opacity: .8; margin-left: 6px; }
+#coach li.heard { color: #1d4d14; }
 
 #card {
   position: absolute; left: 243px; top: 16px; width: 480px; height: 196px;

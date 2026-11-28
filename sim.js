@@ -254,6 +254,7 @@ function coach(text, kind) {
 function events(f) {
   for (const [sample, code] of f.bells) Bells.play(sample, code);
   for (const text of f.coach) { coach(text, "fb"); Bells.clunk(); }
+  for (const text of (f.heard || [])) coach(text, "heard");
   for (const [text, kind] of f.alerts) {
     if (kind === "brief") { $("brief").textContent = text; continue; }
     $("alert").textContent = text;
@@ -320,7 +321,8 @@ function startLabel() {
 
 function showBlurb() {
   const s = window.SCENARIOS.find((x) => x.id === $("scenario").value);
-  $("blurb").textContent = s ? s.blurb : "";
+  $("blurb").innerHTML = (s ? s.blurb : "") +
+    ' <span class="tip">Press the buttons, or tap the bell codes on the tapper (space bar on a keyboard).</span>';
 }
 
 async function boot() {
@@ -357,6 +359,11 @@ async function boot() {
   $("again").addEventListener("click", start);
   $("close").addEventListener("click", () => { $("done").hidden = true; });
   $("box").addEventListener("change", () => { if (!running) buildPanel($("box").value); startLabel(); });
+  // space bar = bell tapper (ignored when typing in a control, and on key repeat)
+  document.addEventListener("keydown", (e) => {
+    if (e.code !== "Space" || e.repeat || /^(INPUT|SELECT|BUTTON|TEXTAREA)$/.test(e.target.tagName)) return;
+    e.preventDefault(); tap();
+  });
   $("mute").addEventListener("change", (e) => { Bells.muted = e.target.checked; if (Bells.muted) Bells.clear(); });
 }
 
