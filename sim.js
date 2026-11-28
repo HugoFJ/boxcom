@@ -40,9 +40,19 @@ let doneShown = false;
 const Bells = {
   ctx: null, buf: {}, queue: [], busy: false, muted: false,
   async init() {
-    if (this.ctx) { await this.ctx.resume(); return; }
+    if (this.ctx) { this.wake(); return; }
+    // iPhone and iPad: "playback" lets bells sound with the ring/silent switch set to silent
+    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) { /* older Safari */ }
     this.ctx = new (window.AudioContext || window.webkitAudioContext)();
-    await this.ctx.resume();
+    this.wake();
+    // iOS only unlocks audio once a sound has started inside a touch: play a silent one now
+    const quiet = this.ctx.createBuffer(1, 1, 22050), q = this.ctx.createBufferSource();
+    q.buffer = quiet; q.connect(this.ctx.destination); q.start(0);
+    // iOS suspends audio when the page is hidden or a call comes in: wake it on the next touch
+    const again = () => this.wake();
+    document.addEventListener("pointerdown", again, true);
+    document.addEventListener("touchend", again, true);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) this.wake(); });
     const names = ["SWITCH"];
     for (const c of ["CA", "TES", "TOS", "OBS", "CANCEL", "CL0", "CL1", "CL2", "CL3", "CL4", "CL5", "CLOSE", "OPEN", "STRIKE"])
       for (const s of ["C", "B", "BH"]) names.push(c + "_" + s);
@@ -52,6 +62,9 @@ const Bells = {
         this.buf[n] = await this.ctx.decodeAudioData(await r.arrayBuffer());
       } catch (e) { /* missing sound: skipped */ }
     }));
+  },
+  wake() {
+    if (this.ctx && this.ctx.state !== "running") this.ctx.resume().catch(() => {});
   },
   now(name) {                               // immediate, not queued (switch click, tapper)
     if (this.muted || !this.ctx || !this.buf[name]) return;
@@ -67,6 +80,7 @@ const Bells = {
   },
   _next() {
     if (this.busy || !this.queue.length) return;
+    if (this.ctx.state !== "running") { this.wake(); setTimeout(() => this._next(), 250); return; }
     this.busy = true;
     const s = this.ctx.createBufferSource(); s.buffer = this.queue.shift();
     s.connect(this.ctx.destination);
