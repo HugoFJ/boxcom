@@ -228,7 +228,7 @@ function drawTrains(trains) {
     const up = t.from === "A";
     let p = t.state === "waiting" || t.state === "failed" ? 0 : t.pos;
     const x = up ? x0 + p * (x1 - x0) : x1 - p * (x1 - x0);
-    const y = up ? 23 : 49;
+    const y = up ? 23 : 47;
     const d = document.createElement("div");
     d.className = "train" + (t.mine ? " mine" : "") + (t.state === "stopped" ? " stopped" : "") + (t.state === "failed" ? " failed" : "");
     d.style.left = x + "px"; d.style.top = y + "px";
@@ -236,7 +236,7 @@ function drawTrains(trains) {
     track.appendChild(d);
     const l = document.createElement("div");
     l.className = "trainlabel";
-    l.style.left = x + "px"; l.style.top = (up ? y - 22 : y + 8) + "px";
+    l.style.left = x + "px"; l.style.top = (up ? y - 21 : y + 8) + "px";
     l.textContent = { waiting: "waiting", running: "in section", stopped: "stopped",
                       failed: "will not run", arrived: t.tail ? "passed complete" : "arriving" }[t.state] || "";
     track.appendChild(l);
