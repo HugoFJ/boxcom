@@ -292,6 +292,7 @@ function tap() {
 }
 
 async function start() {
+  if (document.activeElement) document.activeElement.blur();
   $("done").hidden = true;
   doneShown = false;
   await Bells.init();
@@ -360,10 +361,13 @@ async function boot() {
   $("close").addEventListener("click", () => { $("done").hidden = true; });
   $("box").addEventListener("change", () => { if (!running) buildPanel($("box").value); startLabel(); });
   // space bar = bell tapper (ignored when typing in a control, and on key repeat)
+  // (a focused button would otherwise take the space as a click and restart the exercise)
   document.addEventListener("keydown", (e) => {
-    if (e.code !== "Space" || e.repeat || /^(INPUT|SELECT|BUTTON|TEXTAREA)$/.test(e.target.tagName)) return;
-    e.preventDefault(); tap();
+    if (e.code !== "Space" || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+    e.preventDefault();
+    if (!e.repeat) tap();
   });
+  document.addEventListener("keyup", (e) => { if (e.code === "Space") e.preventDefault(); });
   $("mute").addEventListener("change", (e) => { Bells.muted = e.target.checked; if (Bells.muted) Bells.clear(); });
 }
 
