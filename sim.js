@@ -207,7 +207,7 @@ function render(f, now) {
   hz.textContent = f.hazard === "cleared" ? "LINE CLEARED" : "OBSTRUCTION";
 
   const mm = Math.floor(f.elapsed / 60), ss = String(f.elapsed % 60).padStart(2, "0");
-  $("stats").innerHTML = "Time<b>" + mm + ":" + ss + "</b><br>Wrong moves<b>" + f.wrong + "</b>" +
+  $("stats").innerHTML = '<div class="cardhead">SCORE</div>Time<b>' + mm + ":" + ss + "</b><br>Wrong moves<b>" + f.wrong + "</b>" +
     (f.target !== null && f.target !== undefined ? "<br>Your train<b>Class " + f.target + "</b>" : "");
 
   if (f.complete && !doneShown) {
@@ -228,7 +228,7 @@ function drawTrains(trains) {
     const up = t.from === "A";
     let p = t.state === "waiting" || t.state === "failed" ? 0 : t.pos;
     const x = up ? x0 + p * (x1 - x0) : x1 - p * (x1 - x0);
-    const y = up ? 31 : 63;
+    const y = up ? 23 : 49;
     const d = document.createElement("div");
     d.className = "train" + (t.mine ? " mine" : "") + (t.state === "stopped" ? " stopped" : "") + (t.state === "failed" ? " failed" : "");
     d.style.left = x + "px"; d.style.top = y + "px";
@@ -236,7 +236,7 @@ function drawTrains(trains) {
     track.appendChild(d);
     const l = document.createElement("div");
     l.className = "trainlabel";
-    l.style.left = x + "px"; l.style.top = (up ? y - 24 : y + 9) + "px";
+    l.style.left = x + "px"; l.style.top = (up ? y - 22 : y + 8) + "px";
     l.textContent = { waiting: "waiting", running: "in section", stopped: "stopped",
                       failed: "will not run", arrived: t.tail ? "passed complete" : "arriving" }[t.state] || "";
     track.appendChild(l);
