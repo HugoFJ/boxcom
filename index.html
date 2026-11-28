@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BoxCom block working simulator</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="sim.css">
+</head>
+<body>
+<header class="bar">
+  <div class="brand">BoxCom <span>block working simulator</span></div>
+  <label>Your box
+    <select id="box">
+      <option value="A">Shed End (Box A)</option>
+      <option value="B">Cornwall Road Station (Box B)</option>
+    </select>
+  </label>
+  <label>Exercise
+    <select id="scenario"></select>
+  </label>
+  <button id="start" disabled>Loading…</button>
+  <label class="check"><input type="checkbox" id="mute"> Mute bells</label>
+</header>
+
+<p id="blurb" class="blurb"></p>
+
+<main id="wrap">
+  <div id="stage" aria-label="Signal box panel">
+    <!-- the instrument, comms panel and box switch are built by sim.js -->
+    <div id="card">
+      <div id="brief">Choose your box and an exercise, then press Start.</div>
+      <div id="track">
+        <div class="end left"><span id="endA">SHED END</span></div>
+        <div class="end right"><span id="endB">CRS</span></div>
+        <div class="rail up"><span class="dir">UP &#8594;</span></div>
+        <div class="rail down"><span class="dir">&#8592; DOWN</span></div>
+        <div id="hazard">OBSTRUCTION</div>
+      </div>
+      <div id="alert"></div>
+    </div>
+    <div id="stats"></div>
+  </div>
+</main>
+
+<section id="coachbox">
+  <h2>Coach</h2>
+  <ol id="coach"></ol>
+</section>
+
+<div id="done" hidden>
+  <div class="donebox">
+    <h2>Exercise complete</h2>
+    <p id="donetext"></p>
+    <button id="again">Run it again</button>
+    <button id="close">Choose another</button>
+  </div>
+</div>
+
+<div id="loading">
+  <div class="loadbox">
+    <h2>BoxCom block working simulator</h2>
+    <p id="loadmsg">Loading the simulator. The first visit downloads about 15 MB; after that it is cached.</p>
+  </div>
+</div>
+
+<footer>
+  Runs the same BoxCom state machine (<code>boxcom_core.py</code>) as the JMRI panels, in your browser.
+  Guidance is always shown, as on the real panel. GPL v2.
+</footer>
+
+<script src="pyodide/pyodide.js"></script>
+<script src="sim.js"></script>
+</body>
+</html>
