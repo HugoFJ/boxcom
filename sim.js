@@ -207,8 +207,8 @@ function render(f, now) {
   hz.textContent = f.hazard === "cleared" ? "LINE CLEARED" : "OBSTRUCTION";
 
   const mm = Math.floor(f.elapsed / 60), ss = String(f.elapsed % 60).padStart(2, "0");
-  $("stats").innerHTML = '<div class="cardhead">SCORE</div>Time<b>' + mm + ":" + ss + "</b><br>Wrong moves<b>" + f.wrong + "</b>" +
-    (f.target !== null && f.target !== undefined ? "<br>Your train<b>Class " + f.target + "</b>" : "");
+  $("stats").innerHTML = '<div class="cardhead">SCORE</div>Time<b>' + mm + ":" + ss + "</b>Wrong moves<b>" + f.wrong + "</b>" +
+    (f.target !== null && f.target !== undefined ? "Your train<b>Class " + f.target + "</b>" : "");
 
   if (f.complete && !doneShown) {
     doneShown = true;
