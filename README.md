@@ -66,6 +66,8 @@ Then open <http://localhost:8000>.
 
 ## Keeping it in step with the railway
 
+After any change, raise the version number in `index.html` (`BOXCOM_VERSION` and the two `?v=` links). Browsers then fetch the new files at once, instead of reusing cached copies for up to 10 minutes.
+
 When `boxcom_core.py` changes, copy the new file over the one here and run the tests:
 
 ```

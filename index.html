@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BoxCom block working simulator</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="sim.css">
+<link rel="stylesheet" href="sim.css?v=20261129a">
 </head>
 <body>
 <header class="bar">
@@ -71,6 +71,7 @@
 </footer>
 
 <script src="pyodide/pyodide.js"></script>
-<script src="sim.js"></script>
+<script>window.BOXCOM_VERSION = "20261129a";  // bump with every change, so browsers fetch the new files</script>
+<script src="sim.js?v=20261129a"></script>
 </body>
 </html>

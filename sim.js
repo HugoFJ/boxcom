@@ -349,7 +349,7 @@ async function boot() {
   try {
     py = await loadPyodide({ indexURL: "pyodide/" });
     for (const name of ["boxcom_core.py", "boxcom_sim.py"]) {
-      const text = await (await fetch(name)).text();
+      const text = await (await fetch(name + "?v=" + (window.BOXCOM_VERSION || ""), { cache: "no-cache" })).text();
       py.FS.writeFile(name, text);
     }
     simmod = py.pyimport("boxcom_sim");
