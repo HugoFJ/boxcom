@@ -90,6 +90,17 @@ body {
 #stats .cardhead { margin-bottom: 2px; }
 #stats b { display: block; font-size: 19px; line-height: 1.15; color: #ffffff; margin-bottom: 7px; }
 
+#bellkey { position: absolute; left: 739px; top: 388px; width: 128px; height: 242px; background: #23402a;
+           border-radius: 6px; color: #cfe8bf; padding: 6px 6px 6px 8px; border-left: 7px solid #7fae5c;
+           box-shadow: 0 2px 6px rgba(0,0,0,.35); }
+#bellkey .cardhead { margin-bottom: 3px; }
+#bellrows { border-collapse: collapse; width: 100%; font-size: 9.5px; line-height: 1.15; }
+#bellrows td { padding: 1.5px 0; vertical-align: top; white-space: nowrap; }
+#bellrows td:first-child { width: 31px; font-weight: 800; color: #ffffff; letter-spacing: .03em; white-space: nowrap; }
+#bellrows tr.sub td { padding-top: 4px; font-size: 8.5px; font-weight: 800; letter-spacing: .1em; color: #a9d68a; text-transform: uppercase; }
+#bellrows tr.next td { color: #ffcf5a; }
+#bellrows tr.next td:first-child { color: #ffcf5a; }
+
 #coachbox { margin: 4px 16px 0; max-width: 883px; }
 #coachbox h2 { font-size: 14px; margin: 6px 0 4px; }
 #coach { margin: 0; padding-left: 22px; font-size: 14px; min-height: 22px; }

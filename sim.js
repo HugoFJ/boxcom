@@ -36,6 +36,7 @@ let py = null, simmod = null;
 let running = false, timer = null, userBox = "A";
 let els = {}, shown = {};
 let doneShown = false;
+let lastBell = null;
 
 // ------------------------------------------------------------------ audio
 const Bells = {
@@ -210,6 +211,10 @@ function render(f, now) {
     }
   }
   h.className = f.hint_kind;
+  if (lastBell !== (f.bell || "")) {
+    lastBell = f.bell || "";
+    document.querySelectorAll("#bellrows tr").forEach((tr) => tr.classList.toggle("next", tr.dataset.code === lastBell));
+  }
 
   drawTrains(f.trains);
   const hz = $("hazard");
@@ -358,6 +363,17 @@ async function boot() {
     return;
   }
   window.SCENARIOS = JSON.parse(simmod.scenarios());
+  const rows = $("bellrows");
+  for (const [code, meaning] of JSON.parse(simmod.bell_key())) {
+    const tr = document.createElement("tr");
+    if (!code) { tr.className = "sub"; tr.innerHTML = '<td colspan="2"></td>'; tr.firstChild.textContent = meaning; }
+    else {
+      tr.dataset.code = code;
+      tr.innerHTML = "<td></td><td></td>";
+      tr.children[0].textContent = code; tr.children[1].textContent = meaning;
+    }
+    rows.appendChild(tr);
+  }
   const sel = $("scenario");
   for (const s of window.SCENARIOS) {
     const o = document.createElement("option"); o.value = s.id; o.textContent = s.title; sel.appendChild(o);

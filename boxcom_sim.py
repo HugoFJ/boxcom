@@ -951,5 +951,18 @@ def selector(pos, now):
     return step(now)
 
 
+def bell_key():
+    """The railway's bell codes for the key on the page: [[code, meaning], ...]."""
+    cls = bc.BoxCore("A", A_SENDS).classes
+    short = {0: "Light engine", 1: "Passenger", 2: "Branch pass.", 3: "Parcels / fish",
+             4: "Freight", 5: "Empty stock"}
+    rows = [["1", "Call attention"], ["2", "Train entering"], ["2-1", "Out of section"],
+            ["3-5", "Cancelling"], ["6", "Obstruction"], ["", "Train classes"]]
+    for k in sorted(cls):
+        rows.append([BELL_CODES[cls[k][1]], "%d  %s" % (k, short.get(k, cls[k][0].title()))])
+    rows += [["", "Signal box"], ["5-5-7", "Closing"], ["5-5-5", "Opening"]]
+    return json.dumps(rows)
+
+
 def scenarios():
     return json.dumps([{"id": i, "title": t, "blurb": b} for i, t, b in SCENARIOS])
