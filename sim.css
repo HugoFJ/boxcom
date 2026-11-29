@@ -44,6 +44,9 @@ body {
 }
 #hint.feedback { color: var(--fb); }
 #hint.done { color: var(--ok); }
+.bellcode { display: inline-flex; align-items: center; gap: 3px; margin-left: 9px; color: #ffcf5a; white-space: nowrap; }
+.bellcode svg { width: 13px; height: 13px; fill: #ffcf5a; }
+.bellcode b { font-size: 13px; letter-spacing: .06em; }
 #hint.tap { color: #ffffff; letter-spacing: .04em; }
 #hint.heard { color: #b8f08f; }
 .blurb .tip { opacity: .8; margin-left: 6px; }

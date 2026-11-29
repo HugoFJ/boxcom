@@ -29,6 +29,7 @@ for (let k = 0; k < 6; k++) {
 const LAMP = { off: "unlit", white: "white", amber: "amber", red: "red", green: "green" };
 const DIAL = { LINE_CLEAR: "line_clear", NORMAL: "normal", TRAIN_ON_LINE: "train_on_line" };
 const HINT = [18, 364, 444, 32];
+const BELL_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a1.3 1.3 0 0 1 1.3 1.3v.6A6.3 6.3 0 0 1 18.3 10.6v4.2l2 2.6a.8.8 0 0 1-.6 1.3H4.3a.8.8 0 0 1-.6-1.3l2-2.6v-4.2a6.3 6.3 0 0 1 5-6.2v-.6A1.3 1.3 0 0 1 12 2.5Zm-2.6 17.2h5.2a2.6 2.6 0 0 1-5.2 0Z"/></svg>';
 
 const $ = (id) => document.getElementById(id);
 let py = null, simmod = null;
@@ -196,8 +197,18 @@ function render(f, now) {
   const bl = { amber: "amber", red: "red", flash_amber: on ? "amber" : "unlit" }[f.box_lamp] || "unlit";
   setSrc("box_lamp", "Box_Switch_Lamp_" + bl + ".png");
 
-  const h = $("hint");
-  if (h.textContent !== f.hint) h.textContent = f.hint;
+  const h = $("hint"), key = f.hint + "|" + (f.bell || "");
+  if (h.dataset.key !== key) {
+    h.dataset.key = key;
+    h.textContent = f.hint;
+    if (f.bell) {
+      const b = document.createElement("span");
+      b.className = "bellcode";
+      b.innerHTML = BELL_SVG + "<b>" + f.bell + "</b>";
+      b.title = "Bell code: tap " + f.bell + " on the tapper or space bar";
+      h.appendChild(b);
+    }
+  }
   h.className = f.hint_kind;
 
   drawTrains(f.trains);

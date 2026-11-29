@@ -789,10 +789,14 @@ class Sim(object):
                 return "Tapping: %s ..." % self.tapped_so_far(), "tap"
             if self.heard and now < self.heard_until:
                 return self.heard, "heard"
-            code = self._code(self._hint_button(text) or "")
-            if code:
-                text = "%s  \u00b7  bell %s" % (text, code)
         return text, kind
+
+    def hint_bell(self, now):
+        """Bell code for the step the guidance asks for, or None."""
+        text, kind = self._hint_text(now)
+        if kind != "hint" or self.taps or (self.heard and now < self.heard_until):
+            return None
+        return self._code(self._hint_button(text) or "")
 
     def _hint_button(self, text):
         """The button a guidance line asks for, if any."""
@@ -905,7 +909,7 @@ class Sim(object):
             "lamps": lamps, "dials": v["dials"], "selector": v["selector"],
             "send_line": u.send_line, "recv_line": u.recv_line,
             "box_switch": v["box_switch"], "box_lamp": v["box_lamp"],
-            "hint": hint, "hint_kind": kind,
+            "hint": hint, "hint_kind": kind, "bell": self.hint_bell(now),
             "trains": trains,
             "complete": self.complete_at is not None,
             "wrong": self.wrong, "elapsed": int(elapsed),
