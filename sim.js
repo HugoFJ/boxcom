@@ -169,14 +169,44 @@ function preload() {
   for (const d of Object.values(DIAL)) new Image().src = ART + "Instrument_Switch_" + d + ".png";
 }
 
+// Scale the panel to fit the screen: width and height on tablets and computers;
+// width only where fitting the height would make it too small to use (phones).
 function fit() {
-  const avail = Math.min(window.innerWidth - 16, 1300);
-  const s = Math.min(1.6, avail / 883);
+  const W = 883, H = 646;
+  const top = $("wrap").getBoundingClientRect().top + window.scrollY;
+  const availW = window.innerWidth - 16;
+  const availH = window.innerHeight - top - 8;
+  const byWidth = availW / W, byBoth = Math.min(byWidth, availH / H);
+  const landscape = window.innerWidth > window.innerHeight;
+  // landscape: whole panel on screen, unless that would be too small to use (phones)
+  let s = landscape ? (byBoth >= 0.55 ? byBoth : byWidth) : (byBoth >= 0.75 * byWidth ? byBoth : byWidth);
+  s = Math.max(0.3, Math.min(2.2, s));
   const st = $("stage");
   st.style.transform = "scale(" + s + ")";
-  $("wrap").style.height = 646 * s + 8 + "px";
+  st.style.marginLeft = Math.max(0, (availW - W * s) / 2) + "px";
+  $("wrap").style.height = H * s + 8 + "px";
 }
 window.addEventListener("resize", fit);
+window.addEventListener("orientationchange", () => setTimeout(fit, 300));
+document.addEventListener("fullscreenchange", fit);
+document.addEventListener("webkitfullscreenchange", fit);
+
+// Full screen: offered where the browser allows it (desktop, Android, iPad; not iPhone)
+function setupFullscreen() {
+  const el = document.documentElement, btn = $("full");
+  const can = document.fullscreenEnabled || document.webkitFullscreenEnabled;
+  if (!can) return;
+  btn.hidden = false;
+  const isFull = () => document.fullscreenElement || document.webkitFullscreenElement;
+  const label = () => { btn.textContent = isFull() ? "Exit full screen" : "Full screen"; };
+  btn.addEventListener("click", () => {
+    if (isFull()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
+    btn.blur();
+  });
+  document.addEventListener("fullscreenchange", label);
+  document.addEventListener("webkitfullscreenchange", label);
+}
 
 function flash(colour, on) {
   if (colour === "flash_red") return on ? "red" : "off";
@@ -340,10 +370,12 @@ function showBlurb() {
   const s = window.SCENARIOS.find((x) => x.id === $("scenario").value);
   $("blurb").innerHTML = (s ? s.blurb : "") +
     ' <span class="tip">Press the buttons, or tap the bell codes on the tapper (space bar on a keyboard).</span>';
+  fit();
 }
 
 async function boot() {
   buildPanel("A");
+  setupFullscreen();
   if (location.protocol === "file:") {
     $("loadmsg").innerHTML = "This page has been opened straight from a file, and browsers block it from " +
       "loading the simulator that way. Publish the folder on a website (for example GitHub Pages), " +

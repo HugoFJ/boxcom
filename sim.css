@@ -27,8 +27,16 @@ body {
 .bar button.pending { background: #f0c75e; border-color: #f0c75e; box-shadow: 0 0 0 2px rgba(240,199,94,.45); }
 .check { cursor: pointer; }
 .blurb { margin: 8px 16px 0; font-size: 14px; }
+@media (max-height: 900px) and (orientation: landscape) {
+  .bar { padding: 6px 12px; gap: 6px 14px; }
+  .brand span { display: none; }
+  .blurb { margin-top: 4px; font-size: 13px; }
+}
 
 #wrap { padding: 8px 8px 0; overflow: hidden; }
+html { -webkit-text-size-adjust: 100%; }
+body { padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
+#stage, .bar { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 #stage {
   position: relative; width: 883px; height: 646px;
   transform-origin: 0 0; user-select: none; -webkit-user-select: none;

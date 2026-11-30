@@ -2,10 +2,17 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BoxCom">
+<meta name="theme-color" content="#141618">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
 <title>BoxCom block working simulator</title>
-<link rel="icon" href="data:,">
-<link rel="stylesheet" href="sim.css?v=20261129b">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="sim.css?v=20261130a">
 </head>
 <body>
 <header class="bar">
@@ -21,6 +28,7 @@
   </label>
   <button id="start" disabled>Loading…</button>
   <label class="check"><input type="checkbox" id="mute"> Mute bells</label>
+  <button id="full" hidden>Full screen</button>
 </header>
 
 <p id="blurb" class="blurb"></p>
@@ -72,7 +80,7 @@
 </footer>
 
 <script src="pyodide/pyodide.js"></script>
-<script>window.BOXCOM_VERSION = "20261129b";  // bump with every change, so browsers fetch the new files</script>
-<script src="sim.js?v=20261129b"></script>
+<script>window.BOXCOM_VERSION = "20261130a";  // bump with every change, so browsers fetch the new files</script>
+<script src="sim.js?v=20261130a"></script>
 </body>
 </html>

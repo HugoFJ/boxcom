@@ -37,6 +37,13 @@ The gap between groups is judged from your own beat, so fast and slow tappers ar
 | 6 | Obstruction Danger: raising, acknowledging, or confirming the line is clear |
 | 5-5-7, 5-5-5 | Closing and opening the signal box |
 
+## Tablets and phones
+
+The panel scales to fit the screen, and re-fits when the device is rotated. On tablets and computers the whole panel fits without scrolling. On a phone it fits the width and scrolls, because fitting the height would make it too small to use; landscape works best.
+
+- **Full screen** in the top bar hides the browser's bars where the browser allows it (computers, Android, iPad; not iPhone).
+- **Add to Home Screen** (Safari's share menu, or the browser menu on Android) gives the simulator its own icon, and it then opens full screen with no browser bars, on iPhone too.
+
 ## How it works
 
 The page runs Python in the browser with [Pyodide](https://pyodide.org), bundled in `pyodide/`, so nothing is fetched from other servers.
